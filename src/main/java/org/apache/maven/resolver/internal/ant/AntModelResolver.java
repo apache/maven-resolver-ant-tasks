@@ -28,7 +28,7 @@ import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Parent;
 import org.apache.maven.model.Repository;
 import org.apache.maven.model.building.FileModelSource;
-import org.apache.maven.model.building.ModelSource;
+import org.apache.maven.model.building.ModelSource2;
 import org.apache.maven.model.resolution.InvalidRepositoryException;
 import org.apache.maven.model.resolution.ModelResolver;
 import org.apache.maven.model.resolution.UnresolvableModelException;
@@ -127,7 +127,7 @@ class AntModelResolver implements ModelResolver {
     }
 
     @Override
-    public ModelSource resolveModel(final String groupId, final String artifactId, final String version)
+    public ModelSource2 resolveModel(final String groupId, final String artifactId, final String version)
             throws UnresolvableModelException {
         Artifact pomArtifact = new DefaultArtifact(groupId, artifactId, "", "pom", version);
 
@@ -150,12 +150,12 @@ class AntModelResolver implements ModelResolver {
     }
 
     @Override
-    public ModelSource resolveModel(final Parent parent) throws UnresolvableModelException {
+    public ModelSource2 resolveModel(final Parent parent) throws UnresolvableModelException {
         return resolveModel(parent.getGroupId(), parent.getArtifactId(), parent.getVersion());
     }
 
     @Override
-    public ModelSource resolveModel(final Dependency dependency) throws UnresolvableModelException {
+    public ModelSource2 resolveModel(final Dependency dependency) throws UnresolvableModelException {
         return resolveModel(dependency.getGroupId(), dependency.getArtifactId(), dependency.getVersion());
     }
 

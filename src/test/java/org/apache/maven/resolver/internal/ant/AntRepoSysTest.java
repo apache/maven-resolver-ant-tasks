@@ -19,28 +19,31 @@
 package org.apache.maven.resolver.internal.ant;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
-import junit.framework.JUnit4TestAdapter;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.Task;
 import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.util.graph.manager.ClassicDependencyManager;
 import org.eclipse.aether.util.graph.manager.TransitiveDependencyManager;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class AntRepoSysTest {
-    public static junit.framework.Test suite() {
-        return new JUnit4TestAdapter(AntRepoSysTest.class);
-    }
+
+    @TempDir
+    File temp;
 
     private Project project;
 
     private Task task;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         project = new Project();
         project.setProperty("user.home", System.getProperty("user.home"));
@@ -62,33 +65,54 @@ public class AntRepoSysTest {
      * anyone's dependency tree.
      */
     @Test
-    public void testDependencyManagerIsClassicByDefault() {
+    void dependencyManagerIsClassicByDefault() {
         try (RepositorySystemSession.CloseableSession session = newSession()) {
-            assertTrue(
-                    "expected the classic dependency manager, got " + session.getDependencyManager(),
-                    session.getDependencyManager() instanceof ClassicDependencyManager);
+            assertInstanceOf(
+                    ClassicDependencyManager.class,
+                    session.getDependencyManager(),
+                    "expected the classic dependency manager, got " + session.getDependencyManager());
         }
     }
 
     @Test
-    public void testDependencyManagerTransitivityCanBeEnabled() {
+    void dependencyManagerTransitivityCanBeEnabled() {
         project.setProperty(Names.PROPERTY_DEPENDENCY_MANAGER_TRANSITIVITY, "true");
 
         try (RepositorySystemSession.CloseableSession session = newSession()) {
-            assertTrue(
-                    "expected the transitive dependency manager, got " + session.getDependencyManager(),
-                    session.getDependencyManager() instanceof TransitiveDependencyManager);
+            assertInstanceOf(
+                    TransitiveDependencyManager.class,
+                    session.getDependencyManager(),
+                    "expected the transitive dependency manager, got " + session.getDependencyManager());
         }
     }
 
     @Test
-    public void testDependencyManagerTransitivityOffIsClassic() {
+    void dependencyManagerTransitivityOffIsClassic() {
         project.setProperty(Names.PROPERTY_DEPENDENCY_MANAGER_TRANSITIVITY, "false");
 
         try (RepositorySystemSession.CloseableSession session = newSession()) {
-            assertTrue(
-                    "expected the classic dependency manager, got " + session.getDependencyManager(),
-                    session.getDependencyManager() instanceof ClassicDependencyManager);
+            assertInstanceOf(
+                    ClassicDependencyManager.class,
+                    session.getDependencyManager(),
+                    "expected the classic dependency manager, got " + session.getDependencyManager());
+        }
+    }
+
+    /**
+     * A settings.xml that cannot be parsed is logged and ignored; it must not surface as a NullPointerException.
+     */
+    @Test
+    void unreadableSettingsAreIgnored() throws Exception {
+        File broken = new File(temp, "settings.xml");
+        Files.write(broken.toPath(), "<settings><not-closed>".getBytes(StandardCharsets.UTF_8));
+        File missing = new File(temp, "no-such-global-settings.xml");
+
+        AntRepoSys sys = AntRepoSys.getInstance(project);
+        sys.setUserSettings(broken);
+        sys.setGlobalSettings(missing);
+
+        try (RepositorySystemSession.CloseableSession session = sys.getSession(task, null)) {
+            assertTrue(session.getProxySelector() != null);
         }
     }
 }

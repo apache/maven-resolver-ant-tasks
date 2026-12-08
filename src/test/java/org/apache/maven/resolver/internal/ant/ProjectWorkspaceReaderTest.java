@@ -19,31 +19,28 @@
 package org.apache.maven.resolver.internal.ant;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
-import junit.framework.JUnit4TestAdapter;
 import org.apache.maven.resolver.internal.ant.types.Pom;
 import org.apache.tools.ant.Project;
 import org.eclipse.aether.artifact.Artifact;
 import org.eclipse.aether.artifact.DefaultArtifact;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import static org.hamcrest.Matchers.containsInAnyOrder;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class ProjectWorkspaceReaderTest {
-    public static junit.framework.Test suite() {
-        return new JUnit4TestAdapter(ProjectWorkspaceReaderTest.class);
-    }
 
     private ProjectWorkspaceReader reader;
 
     private Project project;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         this.reader = new ProjectWorkspaceReader();
 
@@ -64,13 +61,13 @@ public class ProjectWorkspaceReaderTest {
      * so handing out a new instance per call would defeat any caching keyed on the workspace repository.
      */
     @Test
-    public void testRepositoryIsStable() {
+    void repositoryIsStable() {
         assertSame(reader.getRepository(), reader.getRepository());
         assertEquals(reader.getRepository().getKey(), reader.getRepository().getKey());
     }
 
     @Test
-    public void testFindPom() {
+    void findPom() {
         Pom pom = new Pom();
         pom.setProject(project);
         pom.setFile(getFile("dummy-pom.xml"));
@@ -82,7 +79,7 @@ public class ProjectWorkspaceReaderTest {
     }
 
     @Test
-    public void testFindArtifact() {
+    void findArtifact() {
         Pom pom = new Pom();
         pom.setProject(project);
         pom.setFile(getFile("dummy-pom.xml"));
@@ -102,7 +99,7 @@ public class ProjectWorkspaceReaderTest {
     }
 
     @Test
-    public void testFindVersions() {
+    void findVersions() {
         Pom pom1 = new Pom();
         pom1.setProject(project);
         pom1.setCoords("test:dummy:1-SNAPSHOT");
@@ -127,7 +124,8 @@ public class ProjectWorkspaceReaderTest {
 
         reader.addArtifact(artifact2);
 
-        assertThat(
-                reader.findVersions(artifact("test:dummy:txt:[0,)")), containsInAnyOrder("1-SNAPSHOT", "2-SNAPSHOT"));
+        List<String> versions = new ArrayList<>(reader.findVersions(artifact("test:dummy:txt:[0,)")));
+        versions.sort(null);
+        assertEquals(Arrays.asList("1-SNAPSHOT", "2-SNAPSHOT"), versions);
     }
 }

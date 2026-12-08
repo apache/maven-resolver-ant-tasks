@@ -37,7 +37,7 @@ under the License.
 
       <subsection name="Files">
 
-        <p>This is the current stable version of <strong>${project.name}</strong>.</p>
+        <p>The following table lists the stable release of <strong>${project.name}</strong>.</p>
 
         <table>
           <thead>
@@ -62,6 +62,11 @@ under the License.
           Use the checksum (.sha512 file) or the signature (.asc file).
           Verify the signature against the public <a href="https://downloads.apache.org/maven/KEYS">KEYS</a> used by the Apache Maven developers.
         </p>
+        <ul>
+          <li>Compare the file against the checksum in the <code>.sha512</code> file.</li>
+          <li>Check the signature in the <code>.asc</code> file against the public
+            <a href="https://downloads.apache.org/maven/KEYS">KEYS</a> file that the Apache Maven developers use.</li>
+        </ul>
 
       </subsection>
 

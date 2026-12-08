@@ -18,20 +18,14 @@
  */
 package org.apache.maven.resolver.internal.ant.types;
 
-import junit.framework.JUnit4TestAdapter;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/**
- */
 public class ExclusionTest {
-    public static junit.framework.Test suite() {
-        return new JUnit4TestAdapter(ExclusionTest.class);
-    }
 
     @Test
-    public void testSetCoordsGid() {
+    void setCoordsGid() {
         Exclusion ex = new Exclusion();
         ex.setCoords("gid");
 
@@ -42,7 +36,7 @@ public class ExclusionTest {
     }
 
     @Test
-    public void testSetCoordsGidAid() {
+    void setCoordsGidAid() {
         Exclusion ex = new Exclusion();
         ex.setCoords("gid:aid");
 
@@ -53,7 +47,7 @@ public class ExclusionTest {
     }
 
     @Test
-    public void testSetCoordsGidAidExt() {
+    void setCoordsGidAidExt() {
         Exclusion ex = new Exclusion();
         ex.setCoords("gid:aid:ext");
 
@@ -64,7 +58,7 @@ public class ExclusionTest {
     }
 
     @Test
-    public void testSetCoordsGidAidExtCls() {
+    void setCoordsGidAidExtCls() {
         Exclusion ex = new Exclusion();
         ex.setCoords("gid:aid:ext:cls");
 

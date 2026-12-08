@@ -21,29 +21,20 @@ package org.apache.maven.resolver.internal.ant;
 import java.io.File;
 import java.util.Arrays;
 
-import junit.framework.JUnit4TestAdapter;
 import org.apache.tools.ant.BuildException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.allOf;
-import static org.hamcrest.Matchers.endsWith;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.hasItemInArray;
-import static org.hamcrest.Matchers.lessThanOrEqualTo;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /*
  * still missing:
  * - deploy snapshots/releases into correct repos
  */
 public class DeployTest extends AntBuildsTest {
-    public static junit.framework.Test suite() {
-        return new JUnit4TestAdapter(DeployTest.class);
-    }
 
     @Test
-    public void testDeployGlobalPom() {
+    void deployGlobalPom() {
         long min = System.currentTimeMillis();
         executeTarget("testDeployGlobalPom");
         long max = System.currentTimeMillis();
@@ -54,7 +45,7 @@ public class DeployTest extends AntBuildsTest {
     }
 
     @Test
-    public void testDeployOverrideGlobalPom() {
+    void deployOverrideGlobalPom() {
         long min = System.currentTimeMillis();
         executeTarget("testDeployOverrideGlobalPom");
         long max = System.currentTimeMillis();
@@ -65,7 +56,7 @@ public class DeployTest extends AntBuildsTest {
     }
 
     @Test
-    public void testDeployOverrideGlobalPomByRef() {
+    void deployOverrideGlobalPomByRef() {
         long min = System.currentTimeMillis();
         executeTarget("testDeployOverrideGlobalPomByRef");
         long max = System.currentTimeMillis();
@@ -77,26 +68,25 @@ public class DeployTest extends AntBuildsTest {
     }
 
     @Test
-    public void testDeployAttachedArtifact() {
+    void deployAttachedArtifact() {
         executeTarget("testDeployAttachedArtifact");
 
         assertLogContaining("Uploading");
 
         File dir = new File(distRepoDir, "test/dummy/0.1-SNAPSHOT/");
         String[] files = dir.list();
-        assertThat(
-                "attached artifact not found: " + Arrays.toString(files), files, hasItemInArray(endsWith("-ant.xml")));
+        assertTrue(
+                Arrays.stream(files).anyMatch(f -> f.endsWith("-ant.xml")),
+                "attached artifact not found: " + Arrays.toString(files));
     }
 
     private void assertUpdatedFile(long min, long max, File repoPath, String path) {
         File file = new File(repoPath, path);
         min = (min / 1000) * 1000;
         max = ((max + 999) / 1000) * 1000;
-        assertThat("File does not exist in default repo: " + file.getAbsolutePath(), file.exists());
-        assertThat(
-                "Files were not updated for 1s before/after timestamp",
-                file.lastModified(),
-                allOf(greaterThanOrEqualTo(min), lessThanOrEqualTo(max)));
+        assertTrue(file.exists(), "File does not exist in default repo: " + file.getAbsolutePath());
+        long lastModified = file.lastModified();
+        assertTrue(lastModified >= min && lastModified <= max, "Files were not updated for 1s before/after timestamp");
     }
 
     /**
@@ -113,7 +103,7 @@ public class DeployTest extends AntBuildsTest {
      * Once the deploy task supports this case or throws a clearer error, update the assertion accordingly.
      */
     @Test
-    public void testDeployOnlyNestedPomException() {
+    void deployOnlyNestedPomException() {
         try {
             executeTarget("testDeployOnlyNestedPomException");
             fail("Expected the build to fail when deploying with only a nested <pom/> inside <artifact>.");

@@ -122,7 +122,7 @@ import org.eclipse.aether.util.repository.DefaultProxySelector;
  * </p>
  *
  */
-public class AntRepoSys {
+public final class AntRepoSys {
     private static final Date STARTED = new Date();
 
     private static final boolean OS_WINDOWS = Os.isFamily("windows");
@@ -353,7 +353,7 @@ public class AntRepoSys {
             Xpp3Dom name = child.getChild("name");
             Xpp3Dom value = child.getChild("value");
             if (name != null && name.getValue() != null) {
-                headers.put(name.getValue(), (value != null) ? value.getValue() : null);
+                headers.put(name.getValue(), value != null ? value.getValue() : null);
             }
         }
         return Collections.unmodifiableMap(headers);
@@ -385,7 +385,7 @@ public class AntRepoSys {
             repoDir = getDefaultLocalRepoDir();
         }
 
-        return new org.eclipse.aether.repository.LocalRepository(repoDir);
+        return new org.eclipse.aether.repository.LocalRepository(repoDir.toPath());
     }
 
     private synchronized Settings getSettings() {
@@ -400,6 +400,7 @@ public class AntRepoSys {
                 settings = SETTINGS_BUILDER.build(request).getEffectiveSettings();
             } catch (SettingsBuildingException e) {
                 project.log("Could not process settings.xml: " + e.getMessage(), e, Project.MSG_WARN);
+                settings = new Settings();
             }
 
             SettingsDecryptionResult result =
@@ -418,14 +419,15 @@ public class AntRepoSys {
         }
 
         Settings settings = getSettings();
-        for (org.apache.maven.settings.Proxy proxy : settings.getProxies()) {
+        org.apache.maven.settings.Proxy activeProxy = settings.getActiveProxy();
+        if (activeProxy != null) {
             AuthenticationBuilder auth = new AuthenticationBuilder();
-            auth.addUsername(proxy.getUsername()).addPassword(proxy.getPassword());
+            auth.addUsername(activeProxy.getUsername()).addPassword(activeProxy.getPassword());
             selector.add(
                     new org.eclipse.aether.repository.Proxy(
-                            proxy.getProtocol(), proxy.getHost(),
-                            proxy.getPort(), auth.build()),
-                    proxy.getNonProxyHosts());
+                            activeProxy.getProtocol(), activeProxy.getHost(),
+                            activeProxy.getPort(), auth.build()),
+                    activeProxy.getNonProxyHosts());
         }
 
         return selector;
@@ -488,6 +490,10 @@ public class AntRepoSys {
         List<String> activeProfiles = settings.getActiveProfiles();
         for (String profileId : activeProfiles) {
             Profile profile = settings.getProfilesAsMap().get(profileId);
+            if (profile == null) {
+                project.log("Profile '" + profileId + "' is not defined in settings.xml, skipping", Project.MSG_WARN);
+                continue;
+            }
             for (Repository repository : profile.getRepositories()) {
                 String id = repository.getId();
                 RemoteRepository repo = new RemoteRepository();
@@ -924,8 +930,7 @@ public class AntRepoSys {
             DeployRequest request = new DeployRequest();
             request.setArtifacts(toArtifacts(task, session, pom, artifacts));
             boolean snapshot = request.getArtifacts().iterator().next().isSnapshot();
-            RemoteRepository distRepo =
-                    (snapshot && snapshotRepository != null) ? snapshotRepository : releaseRepository;
+            RemoteRepository distRepo = snapshot && snapshotRepository != null ? snapshotRepository : releaseRepository;
             request.setRepository(ConverterUtils.toDistRepository(distRepo, session));
 
             try {
@@ -945,7 +950,7 @@ public class AntRepoSys {
 
         org.eclipse.aether.artifact.Artifact pomArtifact = new DefaultArtifact(
                         model.getGroupId(), model.getArtifactId(), "pom", model.getVersion())
-                .setFile(pomFile);
+                .setPath(pomFile.toPath());
         results.add(pomArtifact);
 
         for (Artifact artifact : artifacts.getArtifacts()) {
@@ -955,7 +960,7 @@ public class AntRepoSys {
                             artifact.getClassifier(),
                             artifact.getType(),
                             model.getVersion())
-                    .setFile(artifact.getFile());
+                    .setPath(artifact.getFile().toPath());
             results.add(buildArtifact);
         }
 

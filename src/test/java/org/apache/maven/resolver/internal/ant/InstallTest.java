@@ -19,23 +19,15 @@
 package org.apache.maven.resolver.internal.ant;
 
 import java.io.File;
-import java.io.IOException;
 
-import junit.framework.JUnit4TestAdapter;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.allOf;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
-import static org.hamcrest.Matchers.lessThanOrEqualTo;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class InstallTest extends AntBuildsTest {
-    public static junit.framework.Test suite() {
-        return new JUnit4TestAdapter(InstallTest.class);
-    }
 
     @Test
-    public void testInstallGlobalPom() {
+    void installGlobalPom() {
         executeTarget("testInstallGlobalPom");
         long tstamp = System.currentTimeMillis();
 
@@ -45,7 +37,7 @@ public class InstallTest extends AntBuildsTest {
     }
 
     @Test
-    public void testInstallOverrideGlobalPom() {
+    void installOverrideGlobalPom() {
         executeTarget("testInstallOverrideGlobalPom");
         long tstamp = System.currentTimeMillis();
 
@@ -55,7 +47,7 @@ public class InstallTest extends AntBuildsTest {
     }
 
     @Test
-    public void testInstallOverrideGlobalPomByRef() {
+    void installOverrideGlobalPomByRef() {
         long tstamp = System.currentTimeMillis();
         executeTarget("testInstallOverrideGlobalPomByRef");
 
@@ -66,7 +58,7 @@ public class InstallTest extends AntBuildsTest {
     }
 
     @Test
-    public void testDefaultRepo() {
+    void defaultRepo() {
         executeTarget("testDefaultRepo");
         long tstamp = System.currentTimeMillis();
 
@@ -77,7 +69,7 @@ public class InstallTest extends AntBuildsTest {
     }
 
     @Test
-    public void testCustomRepo() throws IOException {
+    void customRepo() throws Exception {
         File repoPath = new File(BUILD_DIR, "local-repo-custom");
 
         executeTarget("testCustomRepo");
@@ -92,10 +84,10 @@ public class InstallTest extends AntBuildsTest {
 
     private void assertUpdatedFile(long tstamp, File repoPath, String path) {
         File file = new File(repoPath, path);
-        assertThat("File does not exist in default repo: " + file.getAbsolutePath(), file.exists());
-        assertThat(
-                "Files were not updated for 1s before/after timestamp",
-                file.lastModified(),
-                allOf(greaterThanOrEqualTo(((tstamp - 500) / 1000) * 1000), lessThanOrEqualTo(tstamp + 2000)));
+        assertTrue(file.exists(), "File does not exist in default repo: " + file.getAbsolutePath());
+        long lastModified = file.lastModified();
+        assertTrue(
+                lastModified >= ((tstamp - 500) / 1000) * 1000 && lastModified <= tstamp + 2000,
+                "Files were not updated for 1s before/after timestamp");
     }
 }

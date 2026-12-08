@@ -28,27 +28,30 @@ The tasks also install and deploy locally built artifacts.
 To integrate the tasks into your build file, copy the Über JAR into your project's lib directory.
 Use the following snippet to load the tasks:
 
-```xml
-<project xmlns:resolver="antlib:org.apache.maven.resolver.ant" ...>
-  <taskdef uri="antlib:org.apache.maven.resolver.ant" resource="org/apache/maven/resolver/ant/antlib.xml"
-    classpath="lib/maven-resolver-ant-tasks-${project.version}-uber.jar" />
-  ...
-</project>
-```
+1. Copy the uber JAR file into the `lib` directory of your project.
+1. To load the tasks, add the following snippet to your build file:
 
-See the `build.xml` in the project sources for a complete example build script.
+   ```xml
+   <project xmlns:resolver="antlib:org.apache.maven.resolver.ant" ...>
+     <taskdef uri="antlib:org.apache.maven.resolver.ant" resource="org/apache/maven/resolver/ant/antlib.xml"
+       classpath="lib/maven-resolver-ant-tasks-${project.version}-uber.jar" />
+     ...
+   </project>
+   ```
+
+For a complete example build script, see the `build.xml` file in the project sources.
 
 ## Settings
 
-The Ant tasks use the usual [Apache Maven settings.xml](/settings.html).
-By default, the tasks use the `${user.home}/.m2/settings.xml` file for user settings.
+The Ant tasks use the standard [Apache Maven `settings.xml` file](/settings.html).
+By default, the tasks read user settings from the `${user.home}/.m2/settings.xml` file.
 
-For global settings, the tasks try different paths:
+For global settings, the tasks try the following paths in order:
 
 * `${ant.home}/etc/settings.xml`
 * `${maven.home}/conf/settings.xml`
 
-The `<settings/>` definition changes these paths:
+The `<settings/>` element changes these paths:
 
 ```xml
 <settings file="my-settings.xml" globalfile="myglobal-settings.xml"/>
@@ -57,7 +60,9 @@ The `<settings/>` definition changes these paths:
 You can also change some settings in the Ant file.
 These settings come from the settings file or the POM.
 
-### Proxy Settings
+<a id="Proxy_Settings"></a>
+
+### Proxy settings
 
 Proxy definitions apply to the whole session.
 You can set multiple proxies.
@@ -80,15 +85,19 @@ If you do not set this attribute, the authentication must be referenced explicit
 <authentication privateKeyFile="file.pk" passphrase="phrase" servers="distrepo" id="distauth"/>
 ```
 
-### Local Repository
+<a id="Local_Repository"></a>
 
-Only one local repository can be used at a time.
+### Local repository
+
+You can use only one local repository at a time.
 
 ```xml
 <localrepo dir="someDir"/>
 ```
 
-### Remote Repositories
+<a id="Remote_Repositories"></a>
+
+### Remote repositories
 
 Remote repositories can be defined directly:
 
@@ -115,17 +124,22 @@ remote repository:
 </remoterepos>
 ```
 
-*Note:* Currently, only file:, http: and https: protocols are supported for remote repositories.
+**Note:** For remote repositories, the tasks support only the `file`, `http`, and `https` protocols.
 
 ### Mirrors
+
+To route requests for one or more repositories through a mirror, define a `<mirror>` element:
 
 ```xml
 <mirror id="" url="" mirrorOf=""/>
 ```
 
-### Offline Mode
+<a id="Offline_Mode"></a>
 
-To suppress network activity and use only cached artifacts and metadata, set the `resolver.offline` boolean property to true:
+### Offline mode
+
+To suppress network activity and use only cached artifacts and metadata, set the
+`resolver.offline` property to `true`:
 
 ```xml
 <property name="resolver.offline" value="true"/>
@@ -155,9 +169,12 @@ For the POM above, the prefix is `${pom.version}`.
 Project properties defined in the POM also use the prefix `pom.properties.`.
 If you assign no id, the properties use the prefix `pom.` by default.
 
-### Output Artifacts
+<a id="Output_Artifacts"></a>
 
-The `<artifact>` elements define the artifacts that this build produces for install or deploy.
+### Output artifacts
+
+The `<artifact>` elements define the artifacts that this build produces for installation or
+deployment.
 
 ```xml
 <artifact file="file-src.jar" type="jar" classifier="sources" id="src"/>
@@ -197,9 +214,9 @@ The `<resolve>` task collects the dependency artifacts transitively.
 <dependencies id="depsFromPlainTextFile" file="dependencies.txt"/>
 <!--
 Each non-empty line of that text file declares one dependency, using the same syntax as for the `coords` attribute
-of the `<dependency>` element, i.e.
+of the `<dependency>` element, that is
 <groupId>:<artifactId>:<version>[[:<type>[:<classifier>]]:<scope>]
-Everything after the first hash (#) character on a line is considered a comment.
+Everything after the first hash (#) character on a line is a comment.
 -->
 ```
 
@@ -229,9 +246,8 @@ The deploy task deploys that POM file to the repository.
 
 The `<resolve>` task collects and resolves dependencies from remote servers.
 If no repositories are set for the task, the task uses the `resolver.repositories` reference.
-This reference contains only central by default.
+This reference contains only Maven Central by default.
 You can override it with another repository definition that uses this id.
-
 
 The task can assemble the collected dependencies in three ways:
 
@@ -273,7 +289,7 @@ For example, `provided,!system` includes provided and excludes system.
 
 The `classpath` attribute is a shortcut for the scope filters.
 For example, `classpath="compile"` equals `scope="provided,system,compile"`.
-Valid values are `compile`, `runtime`, and `test`.
+The valid values are `compile`, `runtime`, and `test`.
 
 ```xml
 <resolve>

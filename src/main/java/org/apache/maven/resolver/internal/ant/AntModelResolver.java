@@ -28,7 +28,7 @@ import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Parent;
 import org.apache.maven.model.Repository;
 import org.apache.maven.model.building.FileModelSource;
-import org.apache.maven.model.building.ModelSource;
+import org.apache.maven.model.building.ModelSource2;
 import org.apache.maven.model.resolution.InvalidRepositoryException;
 import org.apache.maven.model.resolution.ModelResolver;
 import org.apache.maven.model.resolution.UnresolvableModelException;
@@ -84,6 +84,7 @@ class AntModelResolver implements ModelResolver {
         this.repositoryIds = new HashSet<>(original.repositoryIds);
     }
 
+    @Override
     public void addRepository(final Repository repository) throws InvalidRepositoryException {
         if (!repositoryIds.add(repository.getId())) {
             return;
@@ -120,11 +121,13 @@ class AntModelResolver implements ModelResolver {
         return new RepositoryPolicy(enabled, updates, checksums);
     }
 
+    @Override
     public ModelResolver newCopy() {
         return new AntModelResolver(this);
     }
 
-    public ModelSource resolveModel(final String groupId, final String artifactId, final String version)
+    @Override
+    public ModelSource2 resolveModel(final String groupId, final String artifactId, final String version)
             throws UnresolvableModelException {
         Artifact pomArtifact = new DefaultArtifact(groupId, artifactId, "", "pom", version);
 
@@ -141,18 +144,18 @@ class AntModelResolver implements ModelResolver {
                     e);
         }
 
-        final File pomFile = pomArtifact.getFile();
+        final File pomFile = pomArtifact.getPath().toFile();
 
         return new FileModelSource(pomFile);
     }
 
     @Override
-    public ModelSource resolveModel(final Parent parent) throws UnresolvableModelException {
+    public ModelSource2 resolveModel(final Parent parent) throws UnresolvableModelException {
         return resolveModel(parent.getGroupId(), parent.getArtifactId(), parent.getVersion());
     }
 
     @Override
-    public ModelSource resolveModel(final Dependency dependency) throws UnresolvableModelException {
+    public ModelSource2 resolveModel(final Dependency dependency) throws UnresolvableModelException {
         return resolveModel(dependency.getGroupId(), dependency.getArtifactId(), dependency.getVersion());
     }
 

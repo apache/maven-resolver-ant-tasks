@@ -25,6 +25,8 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Map;
 
+import org.apache.maven.model.Developer;
+import org.apache.maven.model.Repository;
 import org.apache.maven.model.RepositoryPolicy;
 import org.apache.maven.resolver.internal.ant.types.Dependencies;
 import org.apache.maven.resolver.internal.ant.types.Dependency;
@@ -39,6 +41,7 @@ import org.apache.maven.resolver.internal.ant.types.model.Scm;
 import org.apache.tools.ant.BuildException;
 import org.apache.tools.ant.Project;
 import org.apache.tools.ant.Task;
+import org.apache.tools.ant.types.Reference;
 
 /**
  * Task to create a Maven POM file.
@@ -353,8 +356,7 @@ public class CreatePom extends Task {
         if (dependenciesIdReference != null) {
             Dependencies dependencies = new Dependencies();
             dependencies.setProject(getProject());
-            org.apache.tools.ant.types.Reference ref =
-                    new org.apache.tools.ant.types.Reference(getProject(), dependenciesIdReference);
+            Reference ref = new Reference(getProject(), dependenciesIdReference);
             dependencies.setRefid(ref);
 
             appendDependencies(dependencies, pom);
@@ -368,7 +370,7 @@ public class CreatePom extends Task {
 
         if (repositories != null) {
             repositories.getRepositories().forEach(repository -> {
-                org.apache.maven.model.Repository repo = new org.apache.maven.model.Repository();
+                Repository repo = new Repository();
                 repo.setId(repository.getId());
                 repo.setName(repository.getName());
                 repo.setUrl(repository.getUrl());
@@ -389,7 +391,7 @@ public class CreatePom extends Task {
 
         if (developers != null) {
             developers.getDevelopers().forEach(developer -> {
-                org.apache.maven.model.Developer dev = new org.apache.maven.model.Developer();
+                Developer dev = new Developer();
                 dev.setId(developer.getIdText());
                 dev.setName(developer.getNameText());
                 dev.setEmail(developer.getEmailText());

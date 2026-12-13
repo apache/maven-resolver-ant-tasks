@@ -53,7 +53,7 @@ class AntModelResolver implements ModelResolver {
 
     private final String context;
 
-    private List<org.eclipse.aether.repository.RemoteRepository> repositories;
+    private List<RemoteRepository> repositories;
 
     private final RepositorySystem repoSys;
 

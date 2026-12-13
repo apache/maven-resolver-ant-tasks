@@ -18,10 +18,12 @@
  */
 package org.apache.maven.resolver.internal.ant.types.model;
 
+import org.apache.tools.ant.types.DataType;
+
 /**
  * Represents a releases section in the repository section of the project object model.
  */
-public class Releases extends org.apache.tools.ant.types.DataType {
+public class Releases extends DataType {
 
     private Enabled enabled;
 

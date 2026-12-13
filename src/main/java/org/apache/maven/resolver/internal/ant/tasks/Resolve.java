@@ -319,7 +319,7 @@ public class Resolve extends AbstractResolvingTask {
          * @param parents the list of parent nodes leading to this node in the dependency graph
          * @return {@code true} if the node passes the filter (or no filter is set); {@code false} otherwise
          */
-        public boolean accept(org.eclipse.aether.graph.DependencyNode node, List<DependencyNode> parents) {
+        public boolean accept(DependencyNode node, List<DependencyNode> parents) {
             return filter == null || filter.accept(node, parents);
         }
 

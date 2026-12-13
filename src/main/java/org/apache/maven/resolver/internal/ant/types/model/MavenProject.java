@@ -23,6 +23,8 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.maven.model.DependencyManagement;
+import org.apache.maven.model.Exclusion;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.io.xpp3.MavenXpp3Writer;
 import org.apache.maven.resolver.internal.ant.types.Dependency;
@@ -139,7 +141,7 @@ public class MavenProject extends DataType {
         if (dep.getExclusions() != null && !dep.getExclusions().isEmpty()) {
             dependency.setExclusions(new ArrayList<>());
             dep.getExclusions().forEach(exclusion -> {
-                org.apache.maven.model.Exclusion mavenExclusion = new org.apache.maven.model.Exclusion();
+                Exclusion mavenExclusion = new Exclusion();
                 mavenExclusion.setGroupId(exclusion.getGroupId());
                 mavenExclusion.setArtifactId(exclusion.getArtifactId());
                 dependency.getExclusions().add(mavenExclusion);
@@ -155,7 +157,7 @@ public class MavenProject extends DataType {
      */
     public void addToDependencyManagement(Dependency dep) {
         if (model.getDependencyManagement() == null) {
-            model.setDependencyManagement(new org.apache.maven.model.DependencyManagement());
+            model.setDependencyManagement(new DependencyManagement());
         }
         model.getDependencyManagement().addDependency(convert(dep));
     }

@@ -18,11 +18,13 @@
  */
 package org.apache.maven.resolver.internal.ant.types.model;
 
+import org.apache.tools.ant.types.DataType;
+
 /**
  * Represents a layout in a repository section.
  * The layout is used to determine how artifacts are stored in the repository.
  */
-public class Layout extends org.apache.tools.ant.types.DataType {
+public class Layout extends DataType {
     private String layout;
 
     /**

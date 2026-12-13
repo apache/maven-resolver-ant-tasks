@@ -35,6 +35,7 @@ import org.apache.maven.resolver.internal.ant.types.RemoteRepository;
 import org.apache.tools.ant.Project;
 import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
+import org.eclipse.aether.artifact.Artifact;
 import org.eclipse.aether.artifact.ArtifactProperties;
 import org.eclipse.aether.artifact.ArtifactType;
 import org.eclipse.aether.artifact.ArtifactTypeRegistry;
@@ -48,7 +49,7 @@ import org.eclipse.aether.util.repository.AuthenticationBuilder;
  */
 class ConverterUtils {
 
-    private static org.eclipse.aether.artifact.Artifact toArtifact(Dependency dependency, ArtifactTypeRegistry types) {
+    private static Artifact toArtifact(Dependency dependency, ArtifactTypeRegistry types) {
         ArtifactType type = types.get(dependency.getType());
         if (type == null) {
             type = new DefaultArtifactType(dependency.getType());

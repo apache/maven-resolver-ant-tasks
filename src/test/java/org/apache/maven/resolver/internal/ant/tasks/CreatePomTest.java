@@ -19,9 +19,13 @@
 package org.apache.maven.resolver.internal.ant.tasks;
 
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 import org.apache.maven.model.Dependency;
@@ -49,7 +53,7 @@ public class CreatePomTest extends AntBuildsTest {
         String pomPath = getProject().getProperty("pomFile");
 
         Assertions.assertNotNull(pomPath, "pomFile property should not be null");
-        File pomFile = new File(pomPath);
+        Path pomFile = Paths.get(pomPath);
 
         Model model = readPomFile(pomFile);
         Assertions.assertNotNull(model, "Model should not be null");
@@ -106,9 +110,9 @@ public class CreatePomTest extends AntBuildsTest {
         Assertions.assertEquals("http://127.0.0.1/websvn/my-project", scm.getUrl(), "Scm url should match");
     }
 
-    public static Model readPomFile(File pomFile) throws IOException, XmlPullParserException {
-        Assertions.assertTrue(pomFile.exists(), "pomFile (" + pomFile + ") should exist");
-        try (Reader reader = new FileReader(pomFile)) {
+    public static Model readPomFile(Path pomFile) throws IOException, XmlPullParserException {
+        Assertions.assertTrue(Files.exists(pomFile), "pomFile (" + pomFile + ") should exist");
+        try (Reader reader = new InputStreamReader(Files.newInputStream(pomFile), Charset.defaultCharset())) {
             MavenXpp3Reader pomReader = new MavenXpp3Reader();
             return pomReader.read(reader);
         }

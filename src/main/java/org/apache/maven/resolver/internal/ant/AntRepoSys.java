@@ -447,7 +447,7 @@ public final class AntRepoSys {
                     mirror.getUrl(),
                     mirror.getLayout(),
                     false,
-                    false,
+                    mirror.isBlocked(),
                     mirror.getMirrorOf(),
                     mirror.getMirrorOfLayouts());
         }

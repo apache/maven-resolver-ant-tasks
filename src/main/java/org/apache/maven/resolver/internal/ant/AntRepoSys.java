@@ -145,6 +145,9 @@ public final class AntRepoSys {
 
     private Settings settings;
 
+    /** The id of this mirror in Maven, so that a {@code settings.xml} replaces it in the same way. */
+    private static final String HTTP_BLOCKER_ID = "maven-default-http-blocker";
+
     private final List<Mirror> mirrors = new CopyOnWriteArrayList<>();
 
     private final List<Proxy> proxies = new CopyOnWriteArrayList<>();
@@ -440,8 +443,10 @@ public final class AntRepoSys {
             selector.add(mirror.getId(), mirror.getUrl(), mirror.getType(), false, false, mirror.getMirrorOf(), null);
         }
 
+        boolean httpBlockerDefined = false;
         Settings settings = getSettings();
         for (org.apache.maven.settings.Mirror mirror : settings.getMirrors()) {
+            httpBlockerDefined |= HTTP_BLOCKER_ID.equals(mirror.getId());
             selector.add(
                     String.valueOf(mirror.getId()),
                     mirror.getUrl(),
@@ -450,6 +455,11 @@ public final class AntRepoSys {
                     mirror.isBlocked(),
                     mirror.getMirrorOf(),
                     mirror.getMirrorOfLayouts());
+        }
+
+        if (!httpBlockerDefined) {
+            // Maven has this mirror in its conf/settings.xml, which Ant doesn't read without maven.home
+            selector.add(HTTP_BLOCKER_ID, "http://0.0.0.0/", "default", false, true, "external:http:*", null);
         }
 
         return selector;

@@ -127,6 +127,24 @@ To route requests for one or more repositories through a mirror, define a `<mirr
 <mirror id="" url="" mirrorOf=""/>
 ```
 
+As in Maven, repositories with an `http` URL are blocked, unless they are on `localhost`. This also applies
+to repositories that come from the POM of a dependency. To use such a repository, define a mirror for its id:
+
+```xml
+<mirror id="internal-http" url="http://repo.example.com/maven2" mirrorOf="internal"/>
+```
+
+Deploying to an `http` repository is not blocked. To turn the blocking off, replace the mirror
+`maven-default-http-blocker` in your `settings.xml` with one that matches no repository:
+
+```xml
+<mirror>
+    <id>maven-default-http-blocker</id>
+    <mirrorOf>none</mirrorOf>
+    <url>http://0.0.0.0/</url>
+</mirror>
+```
+
 <a id="Offline_Mode"></a>
 
 ### Offline mode
